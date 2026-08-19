@@ -15,14 +15,7 @@
   function boot() {
     const el = $("#boot");
     if (!el) return;
-    const done = () => el.classList.add("is-done");
-    $("#boot-skip")?.addEventListener("click", (e) => {
-      e.stopPropagation();
-      done();
-    });
-    el.addEventListener("click", done);
-    const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 950;
-    setTimeout(done, wait);
+    el.classList.add("is-done");
   }
 
   function clock() {
@@ -83,37 +76,32 @@
     });
     const os = $("#os");
     const exitBtn = $("#os-exit");
-    let lastTap = 0;
-
-    const isFull = () => os?.classList.contains("is-full");
+    const inOs = () => document.body.classList.contains("view-os");
 
     const enterOs = () => {
-      if (!os || isFull()) return;
+      if (!os || inOs()) return;
+      document.body.classList.remove("view-web");
+      document.body.classList.add("view-os", "is-os-full");
       os.classList.add("is-full");
-      document.body.classList.add("is-os-full");
       if (exitBtn) exitBtn.hidden = false;
+      if (location.hash !== "#os") {
+        history.replaceState(null, "", "#os");
+      }
     };
 
     const exitOs = () => {
-      if (!os || !isFull()) return;
+      if (!os || !inOs()) return;
+      document.body.classList.add("view-web");
+      document.body.classList.remove("view-os", "is-os-full");
       os.classList.remove("is-full");
-      document.body.classList.remove("is-os-full");
       if (exitBtn) exitBtn.hidden = true;
+      if (location.hash === "#os") {
+        history.replaceState(null, "", location.pathname + location.search);
+      }
     };
 
-    const tryEnterOs = (e) => {
-      if (e.target.closest("button, a")) return;
-      e.preventDefault();
-      enterOs();
-    };
-
-    desk?.addEventListener("dblclick", tryEnterOs);
-    desk?.addEventListener("pointerup", (e) => {
-      if (!touch || e.pointerType === "mouse") return;
-      if (e.target.closest("button, a")) return;
-      const now = Date.now();
-      if (now - lastTap < 400) enterOs();
-      lastTap = now;
+    $$(".js-launch-os").forEach((btn) => {
+      btn.addEventListener("click", enterOs);
     });
 
     exitBtn?.addEventListener("click", (e) => {
@@ -126,11 +114,15 @@
     });
 
     $(".btn-projects")?.addEventListener("click", (e) => {
-      if (!isFull()) return;
+      if (!inOs()) return;
       e.preventDefault();
       exitOs();
-      $("#work")?.scrollIntoView({ behavior: "smooth" });
+      requestAnimationFrame(() => {
+        $("#work")?.scrollIntoView({ behavior: "smooth" });
+      });
     });
+
+    if (location.hash === "#os") enterOs();
 
     $$(".window").forEach((win) => {
       win.addEventListener("pointerdown", () => {
@@ -198,7 +190,7 @@
       ls: "Projects/  Experience.app  Skills.app  About  Resume.pdf  Terminal  AI Assistant",
       neofetch: "IC/OS 2027.0\nHost: Ishaan Chandra\nCPU: Ericsson intern x2 + Transport Canada\nGPU: YOLOv5 / PyTorch / DQN / PPO\nRAM: 5G scheduler, MIMO, Stacie AI, Power Platform\nShell: ambitious",
       hire: "Open to internships and 2027 new-grad. linkedin.com/in/ishaan-chandra-b9a3ba225",
-      "cat resume": "Ishaan Chandra · Ottawa\nSWE Intern, Ericsson (May 2025–Aug 2026) — AI Agentic Prime, 5G, MIMO\nSWE Intern, Transport Canada (May–Aug 2024) — Power Platform, C#, 35+ APIs\nSWE Intern, Ericsson (May–Aug 2023) — Stacie AI, Python, MongoDB\nProjects: Echo, SmartFridge, AR Memory Companion, Dual Wordle, Club Finder",
+      "cat resume": "Ishaan Chandra · Ottawa\nSWE Intern, Ericsson (May 2025–Aug 2026) — AI Agentic Prime, 5G, MIMO\nSWE Intern, Transport Canada (May–Aug 2024) — Power Platform, C#, 35+ APIs\nSWE Intern, Ericsson (May–Aug 2023) — Stacie AI, Python, MongoDB\nProjects: Echo, SmartFridge, TFSA Agent, Dual Wordle, Club Finder",
     };
 
     input.addEventListener("keydown", (e) => {
@@ -222,12 +214,10 @@
           resume: "resume",
           assistant: "assistant",
           echo: "echo",
-          tfsa: "echo",
+          tfsa: "tfsa",
           smartfridge: "smartfridge",
-          memory: "memory",
           wordle: "wordle",
           clubs: "clubs",
-          kinetic: "memory",
         };
         if (map[id]) {
           $(`#win-${map[id]}`).hidden = false;
@@ -288,8 +278,11 @@
       if (/club|campus|message|dm|friend/.test(s)) {
         return "Carleton Club Finder is a mobile-first campus app. Students find clubs and events with schedule-conflict filtering, search and friend other Carleton students, and DM them to make plans. React + Flask.";
       }
-      if (/project|echo|tfsa|fridge|kinetic|memory|ar |alzheim|dementia|work|hackathon|rag/.test(s)) {
-        return "Lead with Echo (1st place RAG). Then SmartFridge (YOLOv5 + nutrition-ranked recipes), AR Memory Companion (Alzheimer's HUD), Dual Wordle (MAP vs a PPO-tuned neural net, 4.4 vs 5.2 guesses), and Carleton Club Finder (clubs, events, friend search, and DMs).";
+      if (/tfsa|goal collector/.test(s)) {
+        return "TFSA Agent is multi-agent TFSA coaching for Canadian students. A goal collector interviews and classifies goals, then writes session JSON against shared contracts so Safety, Optimizer, and Orchestrator consume the same handoff.";
+      }
+      if (/project|echo|fridge|work|hackathon|rag/.test(s)) {
+        return "Lead with Echo (1st place RAG). Then SmartFridge (YOLOv5 + nutrition-ranked recipes), TFSA Agent (multi-agent TFSA coaching, contract-backed session JSON), Dual Wordle (MAP vs a PPO-tuned neural net, 4.4 vs 5.2 guesses), and Carleton Club Finder (clubs, events, friend search, and DMs).";
       }
       if (/hire|intern|job|grad|contact|available/.test(s)) {
         return "He's available for internships and 2027 new-grad roles. Ottawa-based, happy to relocate. LinkedIn is the fastest ping.";
@@ -297,7 +290,7 @@
       if (/school|carleton|educ/.test(s)) {
         return "Carleton University, Bachelor of Computer Science, AI & ML stream. GPA 3.9 / 4.0. 2022–2027.";
       }
-      return "I can talk about Ericsson, Transport Canada, Echo, SmartFridge, AR Memory Companion, Dual Wordle, Club Finder, or hiring. Try one of those.";
+      return "I can talk about Ericsson, Transport Canada, Echo, SmartFridge, TFSA Agent, Dual Wordle, Club Finder, or hiring. Try one of those.";
     };
 
     form.addEventListener("submit", (e) => {
