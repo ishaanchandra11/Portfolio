@@ -10,6 +10,7 @@
   windows();
   terminal();
   assistant();
+  projectTiles();
 
   function boot() {
     const el = $("#boot");
@@ -57,8 +58,78 @@
       win.classList.remove("focused");
     };
 
-    $$("[data-open]").forEach((btn) => {
+    const touch = matchMedia("(hover: none)").matches;
+
+    $$(".icons [data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        $$(".icons button").forEach((b) => b.classList.remove("is-selected"));
+        btn.classList.add("is-selected");
+        if (touch) open(btn.dataset.open);
+      });
+      btn.addEventListener("dblclick", (e) => {
+        e.preventDefault();
+        open(btn.dataset.open);
+      });
+    });
+
+    $$(".dock [data-open], .app-grid [data-open]").forEach((btn) => {
       btn.addEventListener("click", () => open(btn.dataset.open));
+    });
+
+    const desk = $("#desktop");
+    desk?.addEventListener("click", (e) => {
+      if (e.target.closest("button, a")) return;
+      $$(".icons button").forEach((b) => b.classList.remove("is-selected"));
+    });
+    const os = $("#os");
+    const exitBtn = $("#os-exit");
+    let lastTap = 0;
+
+    const isFull = () => os?.classList.contains("is-full");
+
+    const enterOs = () => {
+      if (!os || isFull()) return;
+      os.classList.add("is-full");
+      document.body.classList.add("is-os-full");
+      if (exitBtn) exitBtn.hidden = false;
+    };
+
+    const exitOs = () => {
+      if (!os || !isFull()) return;
+      os.classList.remove("is-full");
+      document.body.classList.remove("is-os-full");
+      if (exitBtn) exitBtn.hidden = true;
+    };
+
+    const tryEnterOs = (e) => {
+      if (e.target.closest("button, a")) return;
+      e.preventDefault();
+      enterOs();
+    };
+
+    desk?.addEventListener("dblclick", tryEnterOs);
+    desk?.addEventListener("pointerup", (e) => {
+      if (!touch || e.pointerType === "mouse") return;
+      if (e.target.closest("button, a")) return;
+      const now = Date.now();
+      if (now - lastTap < 400) enterOs();
+      lastTap = now;
+    });
+
+    exitBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      exitOs();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") exitOs();
+    });
+
+    $(".btn-projects")?.addEventListener("click", (e) => {
+      if (!isFull()) return;
+      e.preventDefault();
+      exitOs();
+      $("#work")?.scrollIntoView({ behavior: "smooth" });
     });
 
     $$(".window").forEach((win) => {
@@ -122,12 +193,12 @@
     print("IC/OS terminal. Type help.");
 
     const commands = {
-      help: "whoami, ls, open [projects|experience|about|resume|assistant], cat resume, neofetch, hire, clear",
-      whoami: "Ishaan Chandra — AI Engineer @ Ericsson. Carleton CS, AI & ML.",
-      ls: "Projects/  Experience.app  About  Resume.pdf  Terminal  AI Assistant",
-      neofetch: "IC/OS 2027.0\nHost: Ishaan Chandra\nCPU: Ericsson AI + SWE\nGPU: YOLOv5 / PyTorch\nRAM: Transport Canada intern, 2024\nShell: ambitious",
+      help: "whoami, ls, open [projects|experience|skills|about|resume|assistant], cat resume, neofetch, hire, clear",
+      whoami: "Ishaan Chandra — Software Developer Intern @ Ericsson (AI Agentic Prime). Carleton CS, AI & ML.",
+      ls: "Projects/  Experience.app  Skills.app  About  Resume.pdf  Terminal  AI Assistant",
+      neofetch: "IC/OS 2027.0\nHost: Ishaan Chandra\nCPU: Ericsson intern x2 + Transport Canada\nGPU: YOLOv5 / PyTorch / DQN / PPO\nRAM: 5G scheduler, MIMO, Stacie AI, Power Platform\nShell: ambitious",
       hire: "Open to internships and 2027 new-grad. linkedin.com/in/ishaan-chandra-b9a3ba225",
-      "cat resume": "Ishaan Chandra · Ottawa\nAI Engineer, Ericsson (present)\nSWE, Ericsson\nSoftware Developer, Transport Canada (May–Aug 2024)\nProjects: TFSA Agent, SmartFridge, Kinetic",
+      "cat resume": "Ishaan Chandra · Ottawa\nSWE Intern, Ericsson (May 2025–Aug 2026) — AI Agentic Prime, 5G, MIMO\nSWE Intern, Transport Canada (May–Aug 2024) — Power Platform, C#, 35+ APIs\nSWE Intern, Ericsson (May–Aug 2023) — Stacie AI, Python, MongoDB\nProjects: Echo, SmartFridge, AR Memory Companion, Dual Wordle, Club Finder",
     };
 
     input.addEventListener("keydown", (e) => {
@@ -147,11 +218,16 @@
           projects: "projects",
           experience: "experience",
           about: "about",
+          skills: "skills",
           resume: "resume",
           assistant: "assistant",
-          tfsa: "tfsa",
+          echo: "echo",
+          tfsa: "echo",
           smartfridge: "smartfridge",
-          kinetic: "kinetic",
+          memory: "memory",
+          wordle: "wordle",
+          clubs: "clubs",
+          kinetic: "memory",
         };
         if (map[id]) {
           $(`#win-${map[id]}`).hidden = false;
@@ -160,6 +236,22 @@
         return;
       }
       print(commands[cmd] || "command not found. try help.");
+    });
+  }
+
+  function projectTiles() {
+    const tiles = $$(".project");
+    if (!tiles.length) return;
+    const coarse = matchMedia("(hover: none)").matches;
+    tiles.forEach((tile) => {
+      tile.tabIndex = 0;
+      if (!coarse) return;
+      tile.addEventListener("click", (e) => {
+        if (e.target.closest("a")) return;
+        const open = tile.classList.contains("is-open");
+        tiles.forEach((t) => t.classList.remove("is-open"));
+        if (!open) tile.classList.add("is-open");
+      });
     });
   }
 
@@ -181,25 +273,31 @@
 
     const reply = (q) => {
       const s = q.toLowerCase();
-      if (/eric|telecom|ai engineer/.test(s)) {
-        return "Ishaan is an AI Engineer at Ericsson. He turns research-grade intelligence into production tools inside a global telecom org. He also interned there as a Software Engineer.";
+      if (/eric|telecom|ai engineer|agentic|5g|mimo/.test(s)) {
+        return "Two Ericsson internships. Most recently (May 2025–Aug 2026) he was the team's AI Agentic Prime: 5+ spec-driven agents, 5G scheduler tuning (~324 cycles saved per run), and an agentic MIMO/C pipeline that cut analysis time ~30%. In 2023 he built Stacie AI's Python/MongoDB backend for 150+ Cloud RAN configs, used by 1,000+ engineers.";
       }
-      if (/transport|canada|government/.test(s)) {
-        return "Summer 2024: Software Developer at Transport Canada. Federal systems — correctness and public trust are the product.";
+      if (/transport|canada|government|power/.test(s)) {
+        return "Summer 2024 at Transport Canada: shipped a production work-order platform for 100+ employees on Microsoft Power Platform, Power Fx, and C#, including 35+ REST API integrations and C# plugins.";
       }
-      if (/project|tfsa|fridge|kinetic|work/.test(s)) {
-        return "Three apps worth opening: TFSA Agent (multi-agent finance), SmartFridge (YOLOv5 + recipes), Kinetic (17-table gym platform). Click Projects on the desktop, or hit View Projects ↓.";
+      if (/stack|skill|python|react|csharp|c#|c\+\+|cpp/.test(s)) {
+        return "Python, C, C++, C#, Perl, TypeScript, React, FastAPI, Flask. ML: PyTorch, PPO, YOLOv5, OpenCV, DQN, RAG. Data and systems: MongoDB, PostgreSQL, REST APIs, Power Platform. He uses this stack at Ericsson, Transport Canada, and in the projects.";
+      }
+      if (/wordle|dual wordle|ppo|guess.?rank/.test(s)) {
+        return "Dual Wordle, not a clone. Two solvers compete on the same two-secret boards: Bayesian MAP vs a PyTorch ranking network trained on information-gain labels, then PPO-tuned on 2,000 self-play games. The net runs in-browser against MAP — 4.4 vs 5.2 mean guesses.";
+      }
+      if (/club|campus|message|dm|friend/.test(s)) {
+        return "Carleton Club Finder is a mobile-first campus app. Students find clubs and events with schedule-conflict filtering, search and friend other Carleton students, and DM them to make plans. React + Flask.";
+      }
+      if (/project|echo|tfsa|fridge|kinetic|memory|ar |alzheim|dementia|work|hackathon|rag/.test(s)) {
+        return "Lead with Echo (1st place RAG). Then SmartFridge (YOLOv5 + nutrition-ranked recipes), AR Memory Companion (Alzheimer's HUD), Dual Wordle (MAP vs a PPO-tuned neural net, 4.4 vs 5.2 guesses), and Carleton Club Finder (clubs, events, friend search, and DMs).";
       }
       if (/hire|intern|job|grad|contact|available/.test(s)) {
         return "He's available for internships and 2027 new-grad roles. Ottawa-based, happy to relocate. LinkedIn is the fastest ping.";
       }
-      if (/stack|skill|python|react/.test(s)) {
-        return "Python, PyTorch, YOLOv5, TypeScript, React, Node, PostgreSQL, Prisma. He likes contracts, schemas, and systems that survive contact with other people.";
-      }
       if (/school|carleton|educ/.test(s)) {
-        return "Carleton University, Bachelor of Computer Science, AI & ML stream. 2022–2027.";
+        return "Carleton University, Bachelor of Computer Science, AI & ML stream. GPA 3.9 / 4.0. 2022–2027.";
       }
-      return "I can talk about Ericsson, Transport Canada, TFSA Agent, SmartFridge, Kinetic, or hiring. Try one of those.";
+      return "I can talk about Ericsson, Transport Canada, Echo, SmartFridge, AR Memory Companion, Dual Wordle, Club Finder, or hiring. Try one of those.";
     };
 
     form.addEventListener("submit", (e) => {

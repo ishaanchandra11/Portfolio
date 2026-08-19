@@ -5,37 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ishaan Chandra — Resume</title>
     <style>
+      @page {
+        size: letter;
+        margin: 0.55in 0.6in;
+      }
+      * {
+        box-sizing: border-box;
+      }
       body {
-        font-family: Georgia, serif;
-        max-width: 720px;
-        margin: 2rem auto;
-        padding: 0 1.2rem 3rem;
-        color: #1a1814;
-        line-height: 1.45;
+        font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+        max-width: 8.5in;
+        margin: 0 auto;
+        padding: 1.1rem 1.25rem 1.4rem;
+        color: #161616;
+        line-height: 1.35;
+        font-size: 10.5pt;
       }
       h1 {
-        margin-bottom: 0.2rem;
+        font-size: 22pt;
+        letter-spacing: -0.03em;
+        margin: 0 0 0.15rem;
       }
       h2 {
-        font-size: 0.95rem;
-        letter-spacing: 0.08em;
+        font-size: 9.5pt;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-        border-bottom: 1px solid #ddd;
-        margin: 1.4rem 0 0.5rem;
-      }
-      p,
-      li {
-        margin: 0.25rem 0;
-      }
-      a {
-        color: #1a1814;
+        border-bottom: 1.5px solid #161616;
+        margin: 0.95rem 0 0.4rem;
+        padding-bottom: 0.15rem;
       }
       .meta {
-        color: #444;
+        color: #333;
+        font-size: 10pt;
+        margin: 0;
+      }
+      .meta a {
+        color: #161616;
+      }
+      .job {
+        margin: 0.45rem 0 0.55rem;
+      }
+      .job-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: baseline;
+        flex-wrap: wrap;
+      }
+      .job-head strong {
+        font-size: 11pt;
+      }
+      .dates {
+        white-space: nowrap;
+        font-size: 10pt;
+        color: #333;
+      }
+      .org {
+        margin: 0.05rem 0 0.2rem;
+        color: #333;
+      }
+      ul {
+        margin: 0.15rem 0 0;
+        padding-left: 1.15rem;
+      }
+      li {
+        margin: 0.12rem 0;
+      }
+      .project {
+        margin: 0.28rem 0;
       }
       @media print {
         body {
-          margin: 0;
+          padding: 0;
+          max-width: none;
         }
       }
     </style>
@@ -43,29 +85,74 @@
   <body>
     <h1>Ishaan Chandra</h1>
     <p class="meta">
-      Ottawa, ON · AI Engineer @ Ericsson · Carleton CS (AI &amp; ML, 2022–2027)<br />
-      <a href="https://www.linkedin.com/in/ishaan-chandra-b9a3ba225">LinkedIn</a>
+      Ottawa, ON · Software Developer Intern, Ericsson · B.CS, AI &amp; ML, Carleton (2022–2027) · GPA 3.9 / 4.0<br />
+      <a href="https://www.linkedin.com/in/ishaan-chandra-b9a3ba225">linkedin.com/in/ishaan-chandra-b9a3ba225</a>
       ·
-      <a href="https://github.com/ishaanchandra11">GitHub</a>
+      <a href="https://github.com/ishaanchandra11">github.com/ishaanchandra11</a>
     </p>
 
     <h2>Experience</h2>
-    <p><strong>AI Engineer — Ericsson</strong> · Present</p>
-    <p>Building intelligent systems inside a global telecom organization. Research-grade capability → contracts → production tools engineers will trust.</p>
-    <p><strong>Software Engineer — Ericsson</strong></p>
-    <p>Production-facing software. End-to-end delivery in an environment where latency, review quality, and reliability matter.</p>
-    <p><strong>Software Developer — Transport Canada</strong> · May–Aug 2024</p>
-    <p>Shipped software for a federal department. Correctness, security, and public trust are the product.</p>
+
+    <div class="job">
+      <div class="job-head">
+        <strong>Software Developer Intern</strong>
+        <span class="dates">May 2025 – Aug 2026</span>
+      </div>
+      <p class="org">Ericsson · Ottawa, ON · AI Agentic Prime</p>
+      <ul>
+        <li>Built 5+ spec-driven AI agents that analyzed code and requirements, implemented production changes, and automated development and validation.</li>
+        <li>Profiled 5G scheduling software across transmission configs and tuned production code, saving ~324 processing cycles per execution.</li>
+        <li>Built an agentic pipeline that traced MIMO scheduler logic, validated changes, and implemented C improvements, cutting analysis and implementation time ~30%.</li>
+        <li>Extended Perl UPC-trace tooling to turn scheduler logs into metrics across users, cells, and bandwidth for throughput, allocation, and MIMO diagnosis.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-head">
+        <strong>Software Developer Intern</strong>
+        <span class="dates">May 2024 – Aug 2024</span>
+      </div>
+      <p class="org">Transport Canada · Ottawa, ON</p>
+      <ul>
+        <li>Shipped features on a production work-order platform used by 100+ employees (Microsoft Power Platform, Power Fx, C#).</li>
+        <li>Built 35+ REST API integrations and C# backend services for validation, data flow, and cross-system sync.</li>
+        <li>Wrote C# plugins that connect low-code application components to server-side business logic and external services.</li>
+      </ul>
+    </div>
+
+    <div class="job">
+      <div class="job-head">
+        <strong>Software Developer Intern</strong>
+        <span class="dates">May 2023 – Aug 2023</span>
+      </div>
+      <p class="org">Ericsson · Ottawa, ON · Stacie AI</p>
+      <ul>
+        <li>Built Python and MongoDB backend for Ericsson’s Stacie AI test-channel platform, managing 150+ Cloud RAN environment configurations.</li>
+        <li>Contributed ML planning for Stacie Cloud RAN: DQN for resource allocation, Random Forest for configuration classification, and rule-based scheduling.</li>
+        <li>Debugged Python logic, MongoDB queries, and malformed test-channel data on tooling used by 1,000+ Ericsson engineers worldwide.</li>
+      </ul>
+    </div>
 
     <h2>Projects</h2>
-    <p><strong>TFSA Agent</strong> — Multi-agent financial coaching for Canadian students. Schema-valid session handoffs, risk classification, four-agent pipeline.</p>
-    <p><strong>SmartFridge</strong> — Computer vision fridge-to-recipe system. YOLOv5 + OpenCV ingredient detection, nutrition-constrained ranking, Flask product surface.</p>
-    <p><strong>Kinetic</strong> — Fitness operations platform. React, TypeScript, Prisma, PostgreSQL. 17 tables, 5 triggers, 20+ indexes, JWT RBAC.</p>
+    <p class="project"><strong>Echo — RAG Emotional Support</strong> — 1st place, Carleton hackathon. Retrieval-augmented emotional-support platform grounded in curated mental health resources. React, FastAPI, LLMs.</p>
+    <p class="project"><strong>SmartFridge — Vision Recipe Engine</strong> — YOLOv5 ingredient detection from fridge photos, then nutrition-constrained recipe ranking (calories, protein, carbs, fat). Flask, OpenCV, PyTorch.</p>
+    <p class="project"><strong>AR Memory Companion</strong> — Assistive AR for Alzheimer’s: face match from a camera roll, HUD with name/relationship, conversation transcription, LLM topics, spaced-retrieval quiz. Next.js, FastAPI, MongoDB, Gemini.</p>
+    <p class="project"><strong>Dual Wordle</strong> — Two competing Dual Wordle solvers: Bayesian MAP vs a PyTorch ranking network (information-gain teacher, then PPO on 2,000 self-play games). In-browser race: 4.4 vs 5.2 mean guesses. React, PyTorch.</p>
+    <p class="project"><strong>Carleton Club Finder</strong> — Mobile-first campus app: clubs and events with schedule-conflict filtering, student search, friend requests, and DMs. React (Vite), Flask.</p>
 
     <h2>Education</h2>
-    <p><strong>Carleton University</strong> — Bachelor of Computer Science, Artificial Intelligence &amp; Machine Learning stream. 2022–2027. Ottawa, Ontario.</p>
+    <div class="job">
+      <div class="job-head">
+        <strong>Carleton University</strong>
+        <span class="dates">2022 – 2027</span>
+      </div>
+      <p class="org">Bachelor of Computer Science, Artificial Intelligence &amp; Machine Learning · GPA 3.9 / 4.0 · Ottawa, ON</p>
+    </div>
 
     <h2>Skills</h2>
-    <p>Python, PyTorch, YOLOv5, OpenCV, TypeScript, React, Node, Express, Flask, PostgreSQL, Prisma, JSON Schema, JWT, Git, system design.</p>
+    <p><strong>Languages:</strong> Python, C, C++, C#, Perl, TypeScript, JavaScript</p>
+    <p><strong>AI / ML:</strong> PyTorch, PPO, YOLOv5, OpenCV, DQN, RAG, LLMs</p>
+    <p><strong>Full-stack:</strong> React, Next.js, FastAPI, Flask, Node</p>
+    <p><strong>Systems:</strong> MongoDB, PostgreSQL, REST APIs, Microsoft Power Platform, Power Fx, Git</p>
   </body>
 </html>
