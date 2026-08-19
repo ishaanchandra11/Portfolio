@@ -1,15 +1,8 @@
 # Ishaan Chandra — IC/OS
 
-Static personal site (desktop OS + projects, experience, resume). Hosted on **Netlify**. After the first deploy, send the `*.netlify.app` URL from your Netlify dashboard.
+Live site: **https://ishaanchandra.netlify.app/**
 
-## Go live (once)
-
-1. Open [app.netlify.com/start](https://app.netlify.com/start) and sign in with **GitHub**.
-2. Import **ishaanchandra11/Portfolio**.
-3. Leave the build command empty. Publish directory: `.` (already set in `netlify.toml`).
-4. Deploy. Copy the production URL (something like `https://something.netlify.app`).
-
-Direct import: [Import this repo on Netlify](https://app.netlify.com/start/deploy?repository=https://github.com/ishaanchandra11/Portfolio)
+Static personal site (desktop OS + projects, experience, resume). Hosted on Netlify. That’s the URL to send.
 
 ## Keep editing
 
